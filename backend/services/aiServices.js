@@ -1,0 +1,29 @@
+import OpenAI from 'openai';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY, // read from .env
+});
+
+export const getAIResponse = async (conversation) => {
+  try {
+    // Convert our chat messages into OpenAI format
+    const messages = conversation.map((msg) => ({
+      role: msg.role === 'user' ? 'user' : 'assistant',
+      content: msg.content,
+    }));
+
+    // Call OpenAI API
+    const response = await openai.chat.completions.create({
+      model: 'gpt-3.5-turbo',
+      messages,
+    });
+
+    return response.choices[0].message.content;
+  } catch (err) {
+    console.log('OpenAI Error:', err);
+    return 'Sorry, I cannot answer right now.';
+  }
+};
